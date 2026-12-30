@@ -1,0 +1,10 @@
+,dtype,missing,missing_pct
+delivery_id,object,0,0.0
+order_time,datetime64[ns],0,0.0
+zone,object,0,0.0
+distance_km,float64,0,0.0
+weather,object,53,2.65
+traffic_level,float64,40,2.0
+items,int64,0,0.0
+vehicle,object,0,0.0
+delivery_minutes,int64,0,0.0

@@ -1,0 +1,38 @@
+import nbformat as n
+from pathlib import Path
+from nbclient import NotebookClient
+
+p=Path("notebooks/SwiftETA.ipynb")
+nb=n.v4.new_notebook()
+def section(title, text, code):
+    nb.cells.extend([n.v4.new_markdown_cell("## "+title+"\n\n"+text),n.v4.new_code_cell(code)])
+section("01. Project Introduction","SwiftETA predicts fictional food delivery durations using reproducible regression.","from pathlib import Path\nimport sys\nroot=Path.cwd()\nif not (root/'src').exists(): root=root.parent\nsys.path.insert(0,str(root))")
+section("02. Business Problem","Estimate minutes for arrival communication; evaluate errors in minutes.","from src.config import ROOT, RAW, TARGET\nprint(ROOT)")
+section("03. Objectives","Compare a training mean, linear regression and forest; isolate feature engineering using training CV.","from src.train import run\nfrom src.reporting import generate")
+section("04. Library Imports","Use pandas, numpy, scikit-learn and matplotlib.","import pandas as pd\nimport numpy as np\nfrom IPython.display import display, Image\nfrom src.data_loader import load_data\nfrom src.feature_engineering import engineer\nfrom sklearn.model_selection import train_test_split")
+section("05. Dataset Loading","The Workora source CSV is copied unchanged into data/raw.","d=load_data(); print(d.shape)")
+section("06. Data Quality Assessment","Inspect structural quality before target-informed analysis.","display(pd.DataFrame({'dtype':d.dtypes.astype(str),'missing':d.isna().sum(),'missing_pct':100*d.isna().mean()}))\nprint('Duplicate records:',d.duplicated().sum(),'unique IDs:',d.delivery_id.nunique())\nprint('Date range:',d.order_time.min(),d.order_time.max())\nprint('Invalid distance, traffic, items or duration:',d.distance_km.lt(0).sum(),(~d.traffic_level.dropna().between(1,5)).sum(),d['items'].lt(1).sum(),d[TARGET].le(0).sum())")
+section("07. Train-Test Split","The official split is random, with 20% held out and seed 42.","xt,xv,yt,yv=train_test_split(d[RAW],d[TARGET],test_size=.2,random_state=42)\nassert not set(xt.index)&set(xv.index)\nprint(len(xt),len(xv))")
+section("08. Exploratory Data Analysis","Training-only associations inform interpretation. Extreme values are retained.","t=engineer(xt).assign(delivery_minutes=yt)\ndisplay(t.describe())\nfor c in ['zone','weather','vehicle','traffic_level','hour','rush_hour','weekend']: display(t.groupby(c,dropna=False)[TARGET].agg(['mean','size']))\nprint('Distance correlation',t.distance_km.corr(yt))")
+section("09. Feature Engineering","Hour captures time of day; rush_hour marks 12,13,19,20,21; weekend marks Saturday and Sunday; distance × traffic captures their interaction. Missing traffic propagates into the interaction.","display(t[['hour','rush_hour','weekend','dist_x_traffic']].describe())")
+section("10. Leakage Prevention","Only raw inputs enter the model. Preprocessing is fitted separately in every training fold.","from src.preprocessing import preprocess, pipeline\nprint(preprocess())")
+section("11. Baseline Model","The dummy regressor learns only the training-target mean.","print('Training mean',yt.mean())")
+section("12. Preprocessing Pipeline","Median imputation and constant unknown category with one-hot encoding, unknown categories ignored.","from sklearn.dummy import DummyRegressor\nprint(pipeline(DummyRegressor(strategy='mean')))")
+section("13. Linear Regression","Ordinary least squares, interpretable conditional coefficients.","from sklearn.linear_model import LinearRegression\nprint(LinearRegression())")
+section("14. Random Forest","200 trees with seed 42 capture nonlinear associations.","from sklearn.ensemble import RandomForestRegressor\nprint(RandomForestRegressor(n_estimators=200,random_state=42))")
+section("15. Feature Set Comparison","The shared workflow evaluates both feature sets on identical training folds and freezes selection before evaluating the test set.","bundle=run()\nd,xt,xv,yt,yv,cv,features,result,pred,imp,coef,checks,selected=bundle\ndisplay(features)")
+section("16. Five-Fold Cross-Validation","Unshuffled KFold, equivalent to cv=5 for regression. Positive errors are reported in minutes.","display(cv)")
+section("17. Model Selection","Choose the lowest training CV MAE among official models.","print(selected)")
+section("18. Final Test Evaluation","Compare the frozen official models on identical held-out records. MAE measures average absolute error and R-squared measures explained variation.","display(result)\ngenerate(bundle)\nfor f in ['eda_overview.png','eda_segments.png','model_comparison.png']: display(Image(filename=str(ROOT/'reports/figures'/f)))")
+section("19. Error Analysis","Residuals are actual minus predicted. Subgroup sample sizes are reported and small groups warrant caution.","for f in ['diagnostics.png','subgroup_errors.png']: display(Image(filename=str(ROOT/'reports/figures'/f)))\ndisplay(pd.read_csv(ROOT/'reports/results/subgroup_errors.csv'))\nprint('Largest absolute error:',pred.loc[pred.model==selected,'absolute_error'].max())")
+section("20. Model Explainability","Coefficients are conditional minutes per unit; full one-hot encoding and correlation limit interpretation. The distance coefficient depends on traffic through its interaction. Permutation importance uses training validation.","display(imp); display(coef)\ndisplay(Image(filename=str(ROOT/'reports/figures/explainability.png')))")
+section("21. Model Persistence","The importable raw-input pipeline is persisted. Joblib files should come from trusted sources.","import joblib\nmodel=joblib.load(ROOT/'models/best_model.joblib')\nassert np.allclose(model.predict(xv),pred.loc[pred.model==selected,'predicted'])")
+section("22. Sample Predictions","Three fictional orders demonstrate the inference API.","display(pd.read_csv(ROOT/'reports/results/sample_predictions.csv'))")
+section("23. Official Validation","Starter reference checks include counts, matching interaction, correlation heuristic and MAE tolerances.","print(checks)\nassert all(checks.values())")
+section("24. Business Recommendations","Use estimates for planning; assess subgroup errors and confirm traffic and weather availability.","print((ROOT/'reports/business_insights.md').read_text(encoding='utf-8'))")
+section("25. Conclusion and Limitations","Fictional data and random held-out evaluation do not establish future or real-world performance. PDF extraction was unavailable; source starter and START-HERE were inspected.","print('Selected:',selected,'| official checks:',sum(checks.values()),'/',len(checks))")
+nb.metadata.kernelspec={"display_name":"Python 3","language":"python","name":"python3"}
+n.write(nb,p)
+NotebookClient(nb,timeout=300,kernel_name="python3",resources={"metadata":{"path":str(Path.cwd())}}).execute()
+n.write(nb,p)
+print("Notebook executed",len(nb.cells),"cells")

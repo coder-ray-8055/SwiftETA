@@ -1,0 +1,46 @@
+{
+  "model": "Linear engineered",
+  "parameters": {
+    "copy_X": true,
+    "fit_intercept": true,
+    "n_jobs": null,
+    "positive": false,
+    "tol": 1e-06
+  },
+  "inputs": [
+    "order_time",
+    "distance_km",
+    "traffic_level",
+    "items",
+    "zone",
+    "weather",
+    "vehicle"
+  ],
+  "engineered": [
+    "hour",
+    "rush_hour",
+    "weekend",
+    "dist_x_traffic"
+  ],
+  "seed": 42,
+  "training_rows": 1600,
+  "dataset_sha256": "616b50ef35d40937626de7d88853c13567f6be21fab8a7cf9dd06a0661a8027c",
+  "metrics": {
+    "model": "Linear engineered",
+    "cv_mae": 4.731959904220274,
+    "cv_std": 0.1013923007581468,
+    "test_mae": 4.801601307465217,
+    "test_rmse": 6.519151720793302,
+    "test_r2": 0.6940922232087399,
+    "baseline_improvement_pct": 43.881532429423544
+  },
+  "python": "3.13.7",
+  "versions": {
+    "pandas": "2.3.3",
+    "numpy": "2.3.3",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.10.7",
+    "seaborn": "0.13.2"
+  }
+}

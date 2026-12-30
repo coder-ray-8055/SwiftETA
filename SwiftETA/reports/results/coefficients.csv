@@ -1,0 +1,21 @@
+feature,coefficient
+num__distance_km,2.0861615622678387
+num__traffic_level,-0.44428311549464894
+num__items,1.1749770983671937
+num__hour,0.15597773143173813
+num__rush_hour,0.6789416117840708
+num__weekend,2.0175823991192665
+num__dist_x_traffic,0.5571648435393971
+cat__zone_Airport Road,-2.22827090815859
+cat__zone_Old City,4.166096776767689
+cat__zone_Riverside,0.16533272510498262
+cat__zone_Tech Park,-0.6486181903418307
+cat__zone_University,-1.454540403372248
+cat__weather_Clear,-2.014141288947708
+cat__weather_Cloudy,-1.5406622219569743
+cat__weather_Heavy rain,4.400017657805772
+cat__weather_Rain,0.5972081583741108
+cat__weather_unknown,-1.4424223052752068
+cat__vehicle_Bicycle,1.5970689389829718
+cat__vehicle_Motorbike,-0.6874401083157814
+cat__vehicle_Scooter,-0.909628830667192

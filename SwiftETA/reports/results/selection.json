@@ -1,0 +1,4 @@
+{
+  "selected": "Linear engineered",
+  "reason": "Lowest training CV MAE among official engineered models; selected before test evaluation."
+}

@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+data/raw/*.csv
+models/*.joblib
+reports/results/predictions.csv
+reports/results/largest_errors.csv
+*.zip
+.runtime/

@@ -1,0 +1,9 @@
+{
+  "rush_hour": true,
+  "weekend": true,
+  "interaction": true,
+  "leakage_heuristic": true,
+  "baseline": true,
+  "linear": true,
+  "forest": true
+}
